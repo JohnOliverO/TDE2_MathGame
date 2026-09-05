@@ -3,7 +3,7 @@
     public partial class MainPage : ContentPage
     {
         enum Difficulty { Easy, Medium, Hard };
-        Difficulty atualdifficulty = Difficulty.Easy;
+        Difficulty atualDifficulty = Difficulty.Easy;
 
         int iLB1 = 0;
         int iLB2 = 0;
@@ -24,7 +24,7 @@
 
             DificultSelector();
 
-            GerarJogo(atualDificult);
+            GerarJogo(atualDifficulty);
 
             btOK_Clicked();
 
@@ -35,9 +35,17 @@
         {
             InitializeComponent();
 
-            DificultSelector();
+            // Inscreve no evento Loaded da página (garante que a janela do Windows já existe)
+            Loaded += MainPage_Loaded;
+        }
 
-            GerarJogo(atualdifficulty);
+        private async void MainPage_Loaded(object? sender, EventArgs? e)
+        {
+            // Desinscreve para garantir que o código rode apenas UMA VEZ na abertura
+            this.Loaded -= MainPage_Loaded;
+
+            // Abre o pop-up de forma segura e sem precisar de Task.Delay fictício
+            await DificultSelector();
         }
 
         private async void btOK_Clicked(object sender, EventArgs e)
@@ -71,12 +79,12 @@
             await Task.Delay(2000);
             imR.Source = "question.png";
 
-            GerarJogo(atualdifficulty);
+            GerarJogo(atualDifficulty);
         }
 
-        private void GerarJogo(Enum DificuldadeAtual)
+        private void GerarJogo(Enum atualDifficulty)
         {
-            switch (atualdifficulty)
+            switch (atualDifficulty)
             {
                 case Difficulty.Easy:
                     iLB1 = rand.Next(1, 10);
@@ -122,14 +130,30 @@
             Score = 0;
         } //fim do GerarJogo()
 
-        private void DificultSelector()
+        private async Task DificultSelector()
         {
+            string escolha = await DisplayActionSheetAsync(
+                "Alterar Dificuldade",
+                "Cancelar",
+                null,
+                "Easy", "Medium", "Hard"
+            );
 
+
+            if (escolha != "Cancelar" && escolha != null)
+            {
+                // Converte a string de volta para o Enum correspondente
+                if (Enum.TryParse(escolha.Replace(" ", ""), out Difficulty atualDifficulty))
+                {
+                    GerarJogo(atualDifficulty);
+                }
+            }
         }
 
-        private void ShowScore()
+        private async void ShowScore()
         {
-            
+
+            await DificultSelector();
         }
 
     }
