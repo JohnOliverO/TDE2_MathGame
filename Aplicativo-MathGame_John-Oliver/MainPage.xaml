@@ -4,44 +4,54 @@
              x:Class="Aplicativo_MathGame_John_Oliver.MainPage">
 
     <ScrollView>
-        <VerticalStackLayout Padding="30,0" Spacing="25">
+        <VerticalStackLayout Padding="30,20" Spacing="20">
+
+            <!-- Título do Jogo -->
             <Label Text="Desafio Matemático"
                    FontSize="32"
+                   FontAttributes="Bold"
                    HorizontalOptions="Center"
-                   VerticalOptions="Start"
                    TextColor="{StaticResource VeryPeri}"/>
 
+            <!-- NOVO: Barra de progresso visual (10 questões por partida) -->
+            <VerticalStackLayout Spacing="5" HorizontalOptions="FillAndExpand">
+                <HorizontalStackLayout HorizontalOptions="FillAndExpand" WidthRequest="300">
+                    <Label x:Name="lbRodada" Text="Questão: 0/10" FontSize="14" HorizontalOptions="Start"/>
+                    <Label x:Name="lbScore" Text="Pontuação: 0" FontSize="14" FontAttributes="Bold" HorizontalOptions="End"/>
+                </HorizontalStackLayout>
+                <ProgressBar x:Name="pbProgress" Progress="0.0" WidthRequest="300" ProgressColor="{StaticResource VeryPeri}"/>
+            </VerticalStackLayout>
 
-            <Image Source="mathlogo.png"
-                   Aspect="Center"
-                   HorizontalOptions="Center"
-                   VerticalOptions="Center"/>
+            <!-- NOVO: Indicador Visual do Timer de 30 segundos -->
+            <HorizontalStackLayout Spacing="5" HorizontalOptions="Center">
+                <Label Text="Tempo Restante: " FontSize="18"/>
+                <Label x:Name="lbTimer" Text="30s" FontSize="20" FontAttributes="Bold" TextColor="Green"/>
+            </HorizontalStackLayout>
 
-            <Label Text="Resolva a equação abaixo:"
-                   FontSize="18"
-                   HorizontalOptions="Center"
-                   VerticalOptions="Center"/>
-
+            <!-- Área de Jogo Existente -->
             <HorizontalStackLayout Spacing="10" HorizontalOptions="Center">
                 <Label x:Name="lb1" Text="5" Style="{StaticResource MinhaLabel}"/>
                 <Label x:Name="lb2" Text="X" Style="{StaticResource MinhaLabel}"/>
                 <Label x:Name="lb3" Text="5" Style="{StaticResource MinhaLabel}"/>
             </HorizontalStackLayout>
 
-            <Entry x:Name="txR" Placeholder="Digite a resposta aqui..." Keyboard="Numeric"/>
+            <!-- Caixa de Texto com validação numérica nativa -->
+            <Entry x:Name="txR" Placeholder="Digite a resposta aqui..." Keyboard="Numeric" HorizontalOptions="Center" WidthRequest="250"/>
 
-            <Button x:Name="btOK" Text="Validar resposta" Clicked="btOK_Clicked"/>
+            <Button x:Name="btOK" Text="Validar resposta" Clicked="btOK_Clicked" HorizontalOptions="Center" WidthRequest="200"/>
 
+            <!-- Imagem de Feedback (win/loose/question) -->
             <Image x:Name="imR"
-            Source="question.png"
-            Aspect="Center"
-            HorizontalOptions="Center"
-            VerticalOptions="Center"/>
+                   Source="question.png"
+                   HeightRequest="100"
+                   WidthRequest="100"
+                   HorizontalOptions="Center"
+                   VerticalOptions="Center"/>
 
-            <HorizontalStackLayout Spacing="10" HorizontalOptions="Center">
-                <Label x:Name="lbAcertou" FontSize="30" Text="Acertos: 0"/>
-                <Label x:Name="lbErrou" FontSize="30" Text="Erros: 0"/>
-
+            <!-- Estatísticas e Contadores rápidos -->
+            <HorizontalStackLayout Spacing="25" HorizontalOptions="Center">
+                <Label x:Name="lbAcertou" FontSize="18" Text="Acertos: 0" TextColor="Green"/>
+                <Label x:Name="lbErrou" FontSize="18" Text="Erros: 0" TextColor="Red"/>
             </HorizontalStackLayout>
 
         </VerticalStackLayout>
