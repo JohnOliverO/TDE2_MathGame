@@ -5,18 +5,22 @@
 
     <ScrollView>
         <VerticalStackLayout Padding="30,0" Spacing="25">
-            <Label Text="Desafio Matemático" FontSize="32"
-         HorizontalOptions="Center"
-         VerticalOptions="Start"
-         TextColor="{StaticResource VeryPeri}"/>
+            <Label Text="Desafio Matemático"
+                   FontSize="32"
+                   HorizontalOptions="Center"
+                   VerticalOptions="Start"
+                   TextColor="{StaticResource VeryPeri}"/>
 
 
-            <Image Source="mathlogo.png" Aspect="Center"
-            HorizontalOptions="Center"
-            VerticalOptions="Center"/>
+            <Image Source="mathlogo.png"
+                   Aspect="Center"
+                   HorizontalOptions="Center"
+                   VerticalOptions="Center"/>
 
-            <Label Text="Resolva a equação abaixo:" FontSize="18"
-            HorizontalOptions="Center" VerticalOptions="Center"/>
+            <Label Text="Resolva a equação abaixo:"
+                   FontSize="18"
+                   HorizontalOptions="Center"
+                   VerticalOptions="Center"/>
 
             <HorizontalStackLayout Spacing="10" HorizontalOptions="Center">
                 <Label x:Name="lb1" Text="5" Style="{StaticResource MinhaLabel}"/>
@@ -24,11 +28,9 @@
                 <Label x:Name="lb3" Text="5" Style="{StaticResource MinhaLabel}"/>
             </HorizontalStackLayout>
 
-            <Entry x:Name="txR" Placeholder="Digite a resposta aqui..."
-            Keyboard="Numeric"/>
+            <Entry x:Name="txR" Placeholder="Digite a resposta aqui..." Keyboard="Numeric"/>
 
-            <Button x:Name="btOK" Text="Validar resposta"
-             Clicked="btOK_Clicked"/>
+            <Button x:Name="btOK" Text="Validar resposta" Clicked="btOK_Clicked"/>
 
             <Image x:Name="imR"
             Source="question.png"

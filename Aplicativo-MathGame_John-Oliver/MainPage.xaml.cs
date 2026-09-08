@@ -1,9 +1,16 @@
-﻿namespace Aplicativo_MathGame_John_Oliver
+﻿using CommunityToolkit.Maui;
+using CommunityToolkit.Maui.Extensions;
+using CommunityToolkit.Maui.Views;
+
+namespace Aplicativo_MathGame_John_Oliver
 {
     public partial class MainPage : ContentPage
     {
         enum Difficulty { Easy, Medium, Hard };
         Difficulty atualDifficulty = Difficulty.Easy;
+
+        //Lista de operações ativas (1 = Adição, 2 = Subtração, 3 = Multiplicação, 4 = Divisão)
+        List<int> operacoesAtivas = new List<int>();
 
         int iLB1 = 0;
         int iLB2 = 0;
@@ -38,7 +45,43 @@
             // Inscreve no evento Loaded da página (garante que a janela do Windows já existe)
             Loaded += MainPage_Loaded;
         }
+        /*private async void MainPage_Loaded(object? sender, EventArgs e)
+        {
+            this.Loaded -= MainPage_Loaded;
 
+            await DificultSelector();
+
+            var popup = new OperacoesPopup();
+
+            var popupResult = await this.ShowPopupAsync<OperacoesEscolhidas>(
+                popup,
+                PopupOptions.Empty,
+                CancellationToken.None);
+
+            if (popupResult.WasDismissedByTappingOutsideOfPopup)
+                return;
+
+            var opcoes = popupResult.Result;
+
+            if (opcoes != null)
+            {
+                operacoesAtivas.Clear();
+
+                if (opcoes.Adicao)
+                    operacoesAtivas.Add(1);
+
+                if (opcoes.Subtracao)
+                    operacoesAtivas.Add(2);
+
+                if (opcoes.Multiplicacao)
+                    operacoesAtivas.Add(3);
+
+                if (opcoes.Divisao)
+                    operacoesAtivas.Add(4);
+
+                GerarJogo(atualDifficulty);
+            }
+        }*/
         private async void MainPage_Loaded(object? sender, EventArgs? e)
         {
             // Desinscreve para garantir que o código rode apenas UMA VEZ na abertura
@@ -46,6 +89,38 @@
 
             // Abre o pop-up de forma segura e sem precisar de Task.Delay fictício
             await DificultSelector();
+
+            var popup = new OperacoesPopup();
+
+            var popupResult = await this.ShowPopupAsync<OperacoesEscolhidas>(
+                popup,
+                PopupOptions.Empty,
+                CancellationToken.None);
+
+            if (popupResult.WasDismissedByTappingOutsideOfPopup)
+                return;
+
+            var opcoes = popupResult.Result;
+
+            if (opcoes != null)
+            {
+                operacoesAtivas.Clear();
+
+                if (opcoes.Adicao)
+                    operacoesAtivas.Add(1);
+
+                if (opcoes.Subtracao)
+                    operacoesAtivas.Add(2);
+
+                if (opcoes.Multiplicacao)
+                    operacoesAtivas.Add(3);
+
+                if (opcoes.Divisao)
+                    operacoesAtivas.Add(4);
+
+                // Inicia o jogo com as configurações salvas
+                GerarJogo(atualDifficulty);
+            }
         }
 
         private async void btOK_Clicked(object sender, EventArgs e)
@@ -82,29 +157,39 @@
             GerarJogo(atualDifficulty);
         }
 
-        private void GerarJogo(Enum atualDifficulty)
+        private void GerarJogo(Enum dificuldade)
         {
-            switch (atualDifficulty)
+            // Define o escopo dos números baseado na dificuldade
+            switch (dificuldade)
             {
                 case Difficulty.Easy:
                     iLB1 = rand.Next(1, 10);
-                    iLB2 = rand.Next(1, 5);
                     iLB3 = rand.Next(1, 10);
                     break;
                 case Difficulty.Medium:
                     iLB1 = rand.Next(1, 50);
-                    iLB2 = rand.Next(1, 5);
                     iLB3 = rand.Next(1, 50);
                     break;
                 case Difficulty.Hard:
                     iLB1 = rand.Next(1, 100);
-                    iLB2 = rand.Next(1, 5);
                     iLB3 = rand.Next(1, 100);
                     break;
             }
 
+            // SORTEIO INTELIGENTE: Sorteia um número da lista de operações ativas
+            if (operacoesAtivas.Count > 0)
+            {
+                int indiceSorteado = rand.Next(0, operacoesAtivas.Count);
+                iLB2 = operacoesAtivas[indiceSorteado];
+            }
+            else
+            {
+                iLB2 = 1; // Padrão para evitar erro caso nenhuma operação esteja ativa
+            }
+
             lb1.Text = Convert.ToString(iLB1);
             lb3.Text = Convert.ToString(iLB3);
+
 
             switch (iLB2)
             {
@@ -121,14 +206,15 @@
                     lb2.Text = "×";
                     break;
                 case 4:
-                    fR = (iLB1 / iLB3);
+                    // Evita divisão por zero se iLB3 for 0
+                    if (iLB3 == 0) iLB3 = 1;
+                    fR = (float)iLB1 / iLB3;
                     lb2.Text = "÷";
                     break;
             }
 
             txR.Text = "";
-            Score = 0;
-        } //fim do GerarJogo()
+        }
 
         private async Task DificultSelector()
         {
