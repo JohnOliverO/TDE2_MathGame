@@ -14,8 +14,8 @@
                    TextColor="{StaticResource VeryPeri}"/>
 
             <!-- Barra de progresso visual (10 questões por partida) -->
-            <VerticalStackLayout Spacing="5" HorizontalOptions="FillAndExpand">
-                <HorizontalStackLayout HorizontalOptions="FillAndExpand" WidthRequest="300" Spacing="10">
+            <VerticalStackLayout Spacing="5" HorizontalOptions="Fill">
+                <HorizontalStackLayout HorizontalOptions="Fill" WidthRequest="300" Spacing="10">
                     <Label x:Name="lbRodada" Text="Questão: 0/10" FontSize="14" HorizontalOptions="Start"/>
                     <Label x:Name="lbScore" Text="Pontuação: 0" FontSize="14" FontAttributes="Bold" HorizontalOptions="Center"/>
                     <!-- NOVO: Indicador de multiplicador de pontuação por opções selecionadas-->
