@@ -13,21 +13,23 @@
                    HorizontalOptions="Center"
                    TextColor="{StaticResource VeryPeri}"/>
 
-            <!-- NOVO: Barra de progresso visual (10 questões por partida) -->
+            <!-- Barra de progresso visual (10 questões por partida) -->
             <VerticalStackLayout Spacing="5" HorizontalOptions="FillAndExpand">
-                <HorizontalStackLayout HorizontalOptions="FillAndExpand" WidthRequest="300">
+                <HorizontalStackLayout HorizontalOptions="FillAndExpand" WidthRequest="300" Spacing="10">
                     <Label x:Name="lbRodada" Text="Questão: 0/10" FontSize="14" HorizontalOptions="Start"/>
-                    <Label x:Name="lbScore" Text="Pontuação: 0" FontSize="14" FontAttributes="Bold" HorizontalOptions="End"/>
+                    <Label x:Name="lbScore" Text="Pontuação: 0" FontSize="14" FontAttributes="Bold" HorizontalOptions="Center"/>
+                    <!-- NOVO: Indicador de multiplicador de pontuação por opções selecionadas-->
+                    <Label x:Name="lbBonusOp" Text="Bônus Op: x1.0" FontSize="14" TextColor="Gray" HorizontalOptions="End"/>
                 </HorizontalStackLayout>
                 <ProgressBar x:Name="pbProgress" Progress="0.0" WidthRequest="300" ProgressColor="{StaticResource VeryPeri}"/>
             </VerticalStackLayout>
 
-            <!-- NOVO: Indicador Visual do Timer de 30 segundos -->
+            <!-- Indicador Visual do Timer de 30 segundos -->
             <HorizontalStackLayout Spacing="5" HorizontalOptions="Center">
                 <Label Text="Tempo Restante: " FontSize="18"/>
                 <Label x:Name="lbTimer" Text="30s" FontSize="20" FontAttributes="Bold" TextColor="Green"/>
             </HorizontalStackLayout>
-
+            
             <!-- Área de Jogo Existente -->
             <HorizontalStackLayout Spacing="10" HorizontalOptions="Center">
                 <Label x:Name="lb1" Text="5" Style="{StaticResource MinhaLabel}"/>

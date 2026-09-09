@@ -34,6 +34,8 @@ namespace Aplicativo_MathGame_John_Oliver
 
         /*
             InitializeComponent();
+            
+            ConfigurarTimer();
 
             DificultSelector();
 
@@ -136,27 +138,40 @@ namespace Aplicativo_MathGame_John_Oliver
 
             try
             {
-                fResult = Convert.ToSingle(txR.Text);
+                // Substitui ponto por vírgula ou vice-versa usando InvariantCulture para evitar divergências
+                string input = txR.Text.Replace(',', '.');
+                fResult = float.Parse(input, System.Globalization.CultureInfo.InvariantCulture);
             }
             catch (Exception)
             {
                 await DisplayAlert("ERRO", "Digite um número válido!", "OK");
                 jogoTimer?.Start();
                 stopwatch.Start();
+                txR.Text = "";
                 return;
             }
 
             //testa se o valor digitado pelo usuário acertou o resultado da equação
-            if (fResult == fR)
+            if (Math.Abs(fResult - fR) < 0.01f) // Tolerância para números decimais
             {
                 iAcertCount++;
                 if (lbAcertou != null) lbAcertou.Text = "Acertos: " + iAcertCount;
                 if (imR != null) imR.Source = "win.png";
 
-                // Calcular pontuação inteligente: Base + Bônus de Velocidade
+                // Pontuação Base por Dificuldade
                 int pontosBase = atualDifficulty == Difficulty.Hard ? 30 : (atualDifficulty == Difficulty.Medium ? 20 : 10);
-                int bonusVelocidade = Math.Max(0, tempoRestante * 2); // 2 pontos por segundo restante
-                Score += (pontosBase + bonusVelocidade);
+
+                // Bônus de Velocidade
+                int bonusVelocidade = Math.Max(0, tempoRestante * 2);
+
+                // --- NOVO: Bônus por Variedade de Operações ---
+                // Exemplo: 1 op = 1.0; 2 ops = 1.2; 3 ops = 1.4; 4 ops = 1.6
+                float multiplicadorOperacoes = 1.0f + ((operacoesAtivas.Count - 1) * 0.2f);
+
+                // Cálculo Final do Round
+                int pontosRound = (int)Math.Round((pontosBase + bonusVelocidade) * multiplicadorOperacoes);
+
+                Score += pontosRound;
             }
             else
             {
@@ -164,8 +179,6 @@ namespace Aplicativo_MathGame_John_Oliver
                 if (imR != null) imR.Source = "loose.png";
                 if (lbErrou != null) lbErrou.Text = $"Errou: {iErrorCount}";
             }
-
-            AtualizarPlacarVisual();
 
             await Task.Delay(1500);
             if (imR != null) imR.Source = "question.png";
@@ -180,6 +193,7 @@ namespace Aplicativo_MathGame_John_Oliver
             iLB1 = rand.Next(1, maxValor + 1);
             iLB3 = rand.Next(1, maxValor + 1);
 
+            // Sorteia um número da lista de operações ativas
             if (operacoesAtivas.Count > 0)
             {
                 int indiceSorteado = rand.Next(0, operacoesAtivas.Count);
@@ -187,68 +201,11 @@ namespace Aplicativo_MathGame_John_Oliver
             }
             else
             {
-                iLB2 = 1;
+                iLB2 = 1;// Padrão para evitar erro caso nenhuma operação esteja ativa
             }
 
             lb1.Text = Convert.ToString(iLB1);
             lb3.Text = Convert.ToString(iLB3);
-
-            switch (iLB2)
-            {
-                case 1:
-                    fR = (iLB1 + iLB3);
-                    lb2.Text = "+";
-                    break;
-                case 2:
-                    fR = (iLB1 - iLB3);
-                    lb2.Text = "-";
-                    break;
-                case 3:
-                    fR = (iLB1 * iLB3);
-                    lb2.Text = "×";
-                    break;
-                case 4:
-                    if (iLB3 == 0) iLB3 = 1;
-                    fR = (float)Math.Round((float)iLB1 / iLB3, 2); // Arredondado para 2 casas
-                    lb2.Text = "÷";
-                    break;
-            }
-
-            txR.Text = "";
-        }
-        private void GerarJogo(Enum dificuldade)
-        {
-            // Define o escopo dos números baseado na dificuldade
-            switch (dificuldade)
-            {
-                case Difficulty.Easy:
-                    iLB1 = rand.Next(1, 10);
-                    iLB3 = rand.Next(1, 10);
-                    break;
-                case Difficulty.Medium:
-                    iLB1 = rand.Next(1, 50);
-                    iLB3 = rand.Next(1, 50);
-                    break;
-                case Difficulty.Hard:
-                    iLB1 = rand.Next(1, 100);
-                    iLB3 = rand.Next(1, 100);
-                    break;
-            }
-
-            // SORTEIO INTELIGENTE: Sorteia um número da lista de operações ativas
-            if (operacoesAtivas.Count > 0)
-            {
-                int indiceSorteado = rand.Next(0, operacoesAtivas.Count);
-                iLB2 = operacoesAtivas[indiceSorteado];
-            }
-            else
-            {
-                iLB2 = 1; // Padrão para evitar erro caso nenhuma operação esteja ativa
-            }
-
-            lb1.Text = Convert.ToString(iLB1);
-            lb3.Text = Convert.ToString(iLB3);
-
 
             switch (iLB2)
             {
@@ -267,14 +224,15 @@ namespace Aplicativo_MathGame_John_Oliver
                 case 4:
                     // Evita divisão por zero se iLB3 for 0
                     if (iLB3 == 0) iLB3 = 1;
-                    fR = (float)iLB1 / iLB3;
+                    fR = (float)Math.Round((float)iLB1 / iLB3, 2); // Arredondado para 2 casas
                     lb2.Text = "÷";
                     break;
             }
 
+            AtualizarPlacarVisual();
+
             txR.Text = "";
         }
-
         private void ProximaRodada()
         {
             if (iRoundCount >= MAX_ROUNDS)
@@ -287,7 +245,6 @@ namespace Aplicativo_MathGame_John_Oliver
             GerarJogo(atualDifficulty);
             ResetarTimer();
         }
-
         private async Task DificultSelector()
         {
             string escolha = await DisplayActionSheet(
@@ -306,7 +263,6 @@ namespace Aplicativo_MathGame_John_Oliver
                 }
             }
         }
-
         private void ResetarTimer()
         {
             jogoTimer?.Stop();
@@ -326,19 +282,18 @@ namespace Aplicativo_MathGame_John_Oliver
 
             jogoTimer?.Start();
         }
-
         private void AtualizarPlacarVisual()
         {
             if (lbScore != null) lbScore.Text = $"Pontuação: {Score}";
             if (lbRodada != null) lbRodada.Text = $"Questão: {iRoundCount}/{MAX_ROUNDS}";
+
+            // Atualiza o indicador visual do bônus de operações
+            if (lbBonusOp != null)
+            {
+                float mult = 1.0f + ((operacoesAtivas.Count - 1) * 0.2f);
+                lbBonusOp.Text = $"Bônus: {mult:F1}x";
+            }
         }
-
-        private async void ShowScore()
-        {
-
-            await DificultSelector();
-        }
-
         private async void FinalizarPartida()
         {
             jogoTimer?.Stop();
@@ -353,15 +308,14 @@ namespace Aplicativo_MathGame_John_Oliver
                 _ => "Precisa Praticar Mais! 📚"
             };
 
-            string mensagem = $"Partida Encerrada!" +
-                              $"Pontuação Final: {Score}" +
+            string mensagem = $"Partida Encerrada!\n" +
+                              $"Pontuação Final: {Score}\n" +
                               $"Acertos: {iAcertCount}" +
-                              $"Erros: {iErrorCount}" +
+                              $" | Erros: {iErrorCount}\n" +
                               $"Classificação: {classificacao}";
 
             await DisplayAlert("Estatísticas Finais", mensagem, "Jogar Novamente");
             await IniciarNovoJogo();
         }
-
     }
 }
